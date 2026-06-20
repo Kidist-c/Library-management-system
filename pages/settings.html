@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Librarium</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: var(--sp-6);
+      align-items: start;
+    }
+    .settings-nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-3);
+      position: sticky;
+      top: calc(var(--topbar-h) + var(--sp-6));
+    }
+    .settings-nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      padding: 9px var(--sp-3);
+      border-radius: var(--r-md);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .settings-nav-item:hover { background: var(--bg-raised); color: var(--txt-primary); }
+    .settings-nav-item.active {
+      background: var(--accent-muted);
+      color: var(--accent-text);
+    }
+    .settings-nav-item svg { flex-shrink: 0; }
+    .settings-section { display: none; }
+    .settings-section.active { display: flex; flex-direction: column; gap: var(--sp-5); }
+
+    .setting-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-6);
+      padding: var(--sp-5) 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info { flex: 1; }
+    .setting-label { font-size: var(--text-sm); font-weight: 600; margin-bottom: 4px; }
+    .setting-desc  { font-size: var(--text-xs); color: var(--txt-muted); line-height: 1.5; }
+    .setting-control { flex-shrink: 0; }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      display: inline-block;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-badge);
+      border-radius: var(--r-full);
+      cursor: pointer;
+      transition: background var(--t-base);
+      border: 1.5px solid var(--border);
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; bottom: 3px;
+      background: var(--txt-muted);
+      border-radius: 50%;
+      transition: transform var(--t-base), background var(--t-base);
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+      background: #fff;
+    }
+
+    /* Profile avatar upload */
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-5);
+    }
+    .avatar-large {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f6ef7, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      border: 3px solid var(--border);
+    }
+    .avatar-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+    /* Color palette */
+    .color-palette {
+      display: flex;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all var(--t-fast);
+      position: relative;
+    }
+    .color-swatch:hover { transform: scale(1.15); }
+    .color-swatch.selected { border-color: var(--txt-primary); box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px currentColor; }
+    .color-swatch.selected::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    /* Danger zone */
+    .danger-zone {
+      border: 1px solid var(--red);
+      border-radius: var(--r-lg);
+      padding: var(--sp-5) var(--sp-6);
+      background: var(--red-bg);
+    }
+    .danger-zone-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: var(--sp-2);
+    }
+    .danger-zone-desc {
+      font-size: var(--text-xs);
+      color: var(--txt-secondary);
+      margin-bottom: var(--sp-4);
+    }
+
+    @media (max-width: 768px) {
+      .settings-layout { grid-template-columns: 1fr; }
+      .settings-nav { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-name">Librarium</span>
+        <span class="sidebar-logo-sub">v2.0 · LMS</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><span class="sidebar-link-text">Dashboard</span></a>
+      <a href="books.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="sidebar-link-text">Books</span></a>
+      <a href="borrow.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="sidebar-link-text">Borrow &amp; Return</span><span class="sidebar-link-badge">3</span></a>
+      <a href="users.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="sidebar-link-text">Users</span></a>
+      <div class="sidebar-section-label" style="margin-top:8px">Reports</div>
+      <a href="analytics.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="sidebar-link-text">Analytics</span></a>
+      <a href="search.html" class="sidebar-link"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="sidebar-link-text">Search Books</span></a>
+      <div class="sidebar-section-label" style="margin-top:8px">System</div>
+      <a href="settings.html" class="sidebar-link active"><span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="sidebar-link-text">Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-action="logout" style="cursor:pointer">
+        <div class="sidebar-user-avatar">AU</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">Admin User</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main-content" id="mainContent">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-breadcrumb">
+          <span>Librarium</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="current">Settings</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-action="toggle-theme">
+          <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="topbar-avatar">AU</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header animate-slide">
+        <div class="page-header-left">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Manage your account and system preferences</p>
+        </div>
+        <button class="btn btn-primary" id="saveSettingsBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Changes
+        </button>
+      </div>
+
+      <div class="settings-layout">
+
+        <!-- Settings Nav -->
+        <div class="settings-nav">
+          <div class="settings-nav-item active" data-section="profile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+          </div>
+          <div class="settings-nav-item" data-section="appearance">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 10 10 0 0 0 0-20"/></svg>
+            Appearance
+          </div>
+          <div class="settings-nav-item" data-section="notifications">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Notifications
+          </div>
+          <div class="settings-nav-item" data-section="security">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Security
+          </div>
+          <div class="settings-nav-item" data-section="library">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Library
+          </div>
+          <div style="height:1px;background:var(--border);margin:8px 4px"></div>
+          <div class="settings-nav-item" data-section="danger" style="color:var(--red)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Danger Zone
+          </div>
+        </div>
+
+        <!-- Settings Panels -->
+        <div>
+
+          <!-- Profile -->
+          <div class="settings-section active card" id="section-profile">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:0">Profile Information</h3>
+            <div class="setting-row" style="border-top:1px solid var(--border)">
+              <div class="setting-info">
+                <div class="setting-label">Profile Photo</div>
+                <div class="setting-desc">Upload a photo to personalise your account</div>
+              </div>
+              <div class="setting-control">
+                <div class="avatar-upload">
+                  <div class="avatar-large">AU</div>
+                  <div class="avatar-actions">
+                    <button class="btn btn-secondary btn-sm">Upload Photo</button>
+                    <button class="btn btn-ghost btn-sm" style="font-size:12px;color:var(--txt-muted)">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info" style="flex:none;width:100%">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input class="form-control" type="text" value="Admin" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input class="form-control" type="text" value="User" />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top:16px">
+                  <label class="form-label">Email Address</label>
+                  <input class="form-control" type="email" value="admin@librarium.com" />
+                </div>
+                <div class="form-group" style="margin-top:16px">
+                  <label class="form-label">Job Title</label>
+                  <input class="form-control" type="text" value="Library Administrator" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="settings-section card" id="section-appearance">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:0">Appearance</h3>
+            <div class="setting-row" style="border-top:1px solid var(--border)">
+              <div class="setting-info">
+                <div class="setting-label">Theme</div>
+                <div class="setting-desc">Choose between light and dark interface</div>
+              </div>
+              <div class="setting-control">
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-secondary btn-sm" id="setLight" onclick="ThemeManager.apply('light');updateThemeBtns()">☀️ Light</button>
+                  <button class="btn btn-primary btn-sm" id="setDark" onclick="ThemeManager.apply('dark');updateThemeBtns()">🌙 Dark</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Accent Colour</div>
+                <div class="setting-desc">Customise the primary interface colour</div>
+              </div>
+              <div class="setting-control">
+                <div class="color-palette">
+                  <div class="color-swatch selected" style="background:#4f6ef7" data-color="#4f6ef7" title="Indigo"></div>
+                  <div class="color-swatch" style="background:#7c3aed" data-color="#7c3aed" title="Purple"></div>
+                  <div class="color-swatch" style="background:#16a34a" data-color="#16a34a" title="Green"></div>
+                  <div class="color-swatch" style="background:#d97706" data-color="#d97706" title="Amber"></div>
+                  <div class="color-swatch" style="background:#dc2626" data-color="#dc2626" title="Red"></div>
+                  <div class="color-swatch" style="background:#0284c7" data-color="#0284c7" title="Blue"></div>
+                  <div class="color-swatch" style="background:#db2777" data-color="#db2777" title="Pink"></div>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Compact Mode</div>
+                <div class="setting-desc">Reduce spacing for a denser layout</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Animations</div>
+                <div class="setting-desc">Enable smooth transitions and animations</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch">
+                  <input type="checkbox" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <div class="settings-section card" id="section-notifications">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:0">Notification Preferences</h3>
+            <div class="setting-row" style="border-top:1px solid var(--border)">
+              <div class="setting-info">
+                <div class="setting-label">Overdue Alerts</div>
+                <div class="setting-desc">Get notified when books are past their due date</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">New Member Registrations</div>
+                <div class="setting-desc">Alert when a new student account is created</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Low Stock Warning</div>
+                <div class="setting-desc">Notify when fewer than 2 copies remain for any title</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Weekly Report Email</div>
+                <div class="setting-desc">Receive a weekly summary of library activity</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Borrow Confirmation</div>
+                <div class="setting-desc">Send email confirmation to students on borrow</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security -->
+          <div class="settings-section card" id="section-security">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:0">Security</h3>
+            <div class="setting-row" style="border-top:1px solid var(--border)">
+              <div class="setting-info" style="flex:none;width:100%">
+                <div class="setting-label" style="margin-bottom:16px">Change Password</div>
+                <div class="form-group" style="margin-bottom:12px">
+                  <label class="form-label">Current Password</label>
+                  <div class="input-wrapper">
+                    <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input class="form-control" type="password" placeholder="Current password" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input class="form-control" type="password" placeholder="New password" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input class="form-control" type="password" placeholder="Confirm password" />
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" style="margin-top:16px">Update Password</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Two-Factor Authentication</div>
+                <div class="setting-desc">Add an extra layer of security to your account</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Session Timeout</div>
+                <div class="setting-desc">Automatically log out after inactivity</div>
+              </div>
+              <div class="setting-control">
+                <select class="form-control" style="width:auto;min-width:140px">
+                  <option>30 minutes</option>
+                  <option selected>1 hour</option>
+                  <option>4 hours</option>
+                  <option>Never</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Library Settings -->
+          <div class="settings-section card" id="section-library">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:0">Library Configuration</h3>
+            <div class="setting-row" style="border-top:1px solid var(--border)">
+              <div class="setting-info" style="flex:none;width:100%">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Library Name</label>
+                    <input class="form-control" type="text" value="Librarium Central" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Default Loan Period (days)</label>
+                    <input class="form-control" type="number" value="14" min="1" max="90" />
+                  </div>
+                </div>
+                <div class="form-row" style="margin-top:16px">
+                  <div class="form-group">
+                    <label class="form-label">Max Books Per Student</label>
+                    <input class="form-control" type="number" value="5" min="1" max="20" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Late Fee Per Day ($)</label>
+                    <input class="form-control" type="number" value="0.50" min="0" step="0.10" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Auto Renew Loans</div>
+                <div class="setting-desc">Automatically renew loans if no hold requests</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Allow Student Self-Registration</div>
+                <div class="setting-desc">Students can create their own accounts</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="settings-section" id="section-danger">
+            <div class="danger-zone">
+              <div class="danger-zone-title">⚠️ Danger Zone</div>
+              <div class="danger-zone-desc">These actions are irreversible. Please proceed with caution.</div>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                  <div>
+                    <div style="font-size:13px;font-weight:600">Reset All Borrow Records</div>
+                    <div style="font-size:12px;color:var(--txt-muted)">Permanently delete all borrow history</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm">Reset Records</button>
+                </div>
+                <div style="height:1px;background:rgba(220,38,38,0.2)"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                  <div>
+                    <div style="font-size:13px;font-weight:600">Clear Book Catalog</div>
+                    <div style="font-size:12px;color:var(--txt-muted)">Remove all books from the system</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm">Clear Catalog</button>
+                </div>
+                <div style="height:1px;background:rgba(220,38,38,0.2)"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                  <div>
+                    <div style="font-size:13px;font-weight:600">Delete All Student Accounts</div>
+                    <div style="font-size:12px;color:var(--txt-muted)">Remove all student users permanently</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm">Delete Students</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/script.js"></script>
+<script>
+function updateThemeBtns() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.getElementById('setLight')?.classList.toggle('btn-primary', !isDark);
+  document.getElementById('setLight')?.classList.toggle('btn-secondary', isDark);
+  document.getElementById('setDark')?.classList.toggle('btn-primary', isDark);
+  document.getElementById('setDark')?.classList.toggle('btn-secondary', !isDark);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  ThemeManager.init();
+  Toast.init();
+  updateThemeBtns();
+  await loadSession();
+  SidebarManager.init();
+  Modal.init();
+
+  document.querySelectorAll('[data-action="toggle-theme"]').forEach(btn => {
+    btn.addEventListener('click', () => { ThemeManager.toggle(); updateThemeBtns(); });
+  });
+
+  // ── Settings nav tabs ──
+  document.querySelectorAll('.settings-nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('section-' + item.dataset.section)?.classList.add('active');
+    });
+  });
+
+  // ── Accent colour swatches ──
+  document.querySelectorAll('.color-swatch').forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      swatch.classList.add('selected');
+      document.documentElement.style.setProperty('--accent', swatch.dataset.color);
+      localStorage.setItem('lms-accent', swatch.dataset.color);
+      Toast.info('Accent Updated', 'Colour applied.');
+    });
+  });
+  // Restore saved accent
+  const savedAccent = localStorage.getItem('lms-accent');
+  if (savedAccent) {
+    document.documentElement.style.setProperty('--accent', savedAccent);
+    document.querySelectorAll('.color-swatch').forEach(s => {
+      s.classList.toggle('selected', s.dataset.color === savedAccent);
+    });
+  }
+
+  // ── Prefill profile from session ──
+  if (CurrentUser.name) {
+    const parts = CurrentUser.name.split(' ');
+    const firstEl = document.querySelector('#section-profile input[type="text"]:first-of-type');
+    // Find First Name / Last Name inputs in order
+    const textInputs = document.querySelectorAll('#section-profile input[type="text"]');
+    if (textInputs[0]) textInputs[0].value = parts[0] || '';
+    if (textInputs[1]) textInputs[1].value = parts.slice(1).join(' ') || '';
+    const emailInput = document.querySelector('#section-profile input[type="email"]');
+    if (emailInput) emailInput.value = CurrentUser.email || '';
+  }
+
+  // ── Save Profile ──
+  document.getElementById('saveSettingsBtn')?.addEventListener('click', async () => {
+    const textInputs = document.querySelectorAll('#section-profile input[type="text"]');
+    const emailInput = document.querySelector('#section-profile input[type="email"]');
+    const firstName  = textInputs[0]?.value.trim() || '';
+    const lastName   = textInputs[1]?.value.trim() || '';
+    const full_name  = (firstName + ' ' + lastName).trim();
+    const email      = emailInput?.value.trim() || '';
+
+    if (!full_name || !email) {
+      Toast.warning('Validation', 'Name and email are required.');
+      return;
+    }
+    const btn = document.getElementById('saveSettingsBtn');
+    Utils.setLoading(btn, true);
+    try {
+      const res = await API.post('/users/settings.php', { action: 'update_profile', full_name, email });
+      if (!res.success) throw new Error(res.message);
+      Toast.success('Profile Saved', res.message);
+      // Update sidebar display
+      document.querySelectorAll('.sidebar-user-name').forEach(el => el.textContent = full_name);
+      document.querySelectorAll('.sidebar-user-avatar, .topbar-avatar').forEach(el => el.textContent = res.data.initials);
+    } catch (err) {
+      Toast.error('Save Failed', err.message);
+    } finally {
+      Utils.setLoading(btn, false);
+    }
+  });
+
+  // ── Change Password ──
+  document.querySelector('#section-security .btn-primary')?.addEventListener('click', async () => {
+    const inputs  = document.querySelectorAll('#section-security input[type="password"]');
+    const current = inputs[0]?.value.trim();
+    const newPw   = inputs[1]?.value.trim();
+    const confirm = inputs[2]?.value.trim();
+
+    if (!current || !newPw || !confirm) {
+      Toast.warning('Validation', 'All password fields are required.'); return;
+    }
+    if (newPw !== confirm) {
+      Toast.warning('Validation', 'New passwords do not match.'); return;
+    }
+    const btn = document.querySelector('#section-security .btn-primary');
+    Utils.setLoading(btn, true);
+    try {
+      const res = await API.post('/users/settings.php', {
+        action:           'change_password',
+        current_password: current,
+        new_password:     newPw,
+        confirm_password: confirm,
+      });
+      if (!res.success) throw new Error(res.message);
+      Toast.success('Password Changed', res.message);
+      inputs.forEach(i => i.value = '');
+    } catch (err) {
+      Toast.error('Failed', err.message);
+    } finally {
+      Utils.setLoading(btn, false);
+    }
+  });
+});
+</script>
+</body>
+</html>

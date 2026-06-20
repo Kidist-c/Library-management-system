@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borrow &amp; Return — Librarium</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ══════════════════════════════════════════ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-name">Librarium</span>
+        <span class="sidebar-logo-sub">v2.0 · LMS</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <a href="dashboard.html" class="sidebar-link">
+        <span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+        <span class="sidebar-link-text">Dashboard</span>
+      </a>
+      <a href="books.html" class="sidebar-link">
+        <span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <span class="sidebar-link-text">Books</span>
+      </a>
+      <a href="borrow.html" class="sidebar-link active">
+        <span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <span class="sidebar-link-text">Borrow &amp; Return</span>
+        <span class="sidebar-link-badge">3</span>
+      </a>
+      <a href="users.html" class="sidebar-link">
+        <span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="sidebar-link-text">Users</span>
+      </a>
+      <div class="sidebar-section-label" style="margin-top:8px">System</div>
+      <a href="settings.html" class="sidebar-link">
+        <span class="sidebar-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="sidebar-link-text">Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" data-action="logout" style="cursor:pointer">
+        <div class="sidebar-user-avatar">AU</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">Admin User</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ══════════════════════════════════════════ MAIN ══ -->
+  <div class="main-content" id="mainContent">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-breadcrumb">
+          <span>Librarium</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="current">Borrow &amp; Return</span>
+        </div>
+        <div class="input-wrapper" style="flex:1;max-width:320px">
+          <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input class="form-control" type="search" id="borrowSearch" placeholder="Search by book or student…" style="font-size:13px" />
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" data-action="toggle-theme">
+          <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="topbar-avatar">AU</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content">
+
+      <div class="page-header animate-slide">
+        <div class="page-header-left">
+          <h1 class="page-title">Borrow &amp; Return</h1>
+          <p class="page-subtitle">Track all borrow and return transactions</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="Modal.open('borrowModal')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Issue Book
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stats-grid stagger-children" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:24px">
+        <div class="stat-card stat-orange">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+          </div>
+          <div class="stat-value" id="borrowStatActive">—</div>
+          <div class="stat-label">Active Borrows</div>
+        </div>
+        <div class="stat-card stat-red">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+          </div>
+          <div class="stat-value" id="borrowStatOverdue">—</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="stat-value" id="borrowStatReturned">—</div>
+          <div class="stat-label">Returned</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+          </div>
+          <div class="stat-value" id="borrowStatTotal">—</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+      </div>
+
+      <!-- Filter row -->
+      <div class="filter-bar" style="margin-bottom:16px">
+        <select class="form-control" id="borrowStatusFilter" style="width:auto;min-width:160px">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="overdue">Overdue</option>
+          <option value="returned">Returned</option>
+        </select>
+      </div>
+
+      <!-- Borrow Table -->
+      <div class="card" style="padding:0">
+        <div class="table-wrapper" style="border:none;border-radius:var(--r-lg)">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Student</th>
+                <th>Borrow Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="borrowTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Borrow Modal -->
+<div class="modal-overlay" id="borrowModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Issue Book</h2>
+      <button class="modal-close" data-modal-close>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="modal-body" id="borrowForm" novalidate>
+      <div class="form-group">
+        <label class="form-label">Select Book *</label>
+        <select class="form-control" id="borrowBookId" data-validate="required">
+          <option value="">Choose a book…</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Select Student *</label>
+        <select class="form-control" id="borrowUserId" data-validate="required">
+          <option value="">Choose a student…</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Date *</label>
+        <input class="form-control" type="date" id="borrowDueDate" data-validate="required" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/></svg>
+          Issue Book
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Return Confirm Modal -->
+<div class="modal-overlay" id="returnModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-body" style="text-align:center;padding-top:8px">
+      <div style="width:56px;height:56px;background:var(--green-bg);border-radius:var(--r-xl);display:flex;align-items:center;justify-content:center;color:var(--green);margin:0 auto 20px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 class="modal-title" style="margin-bottom:8px">Confirm Return</h3>
+      <p style="color:var(--txt-secondary);font-size:14px">Mark <strong id="returnBookName"></strong> as returned? This will update the book's availability.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:12px">
+      <button class="btn btn-secondary" data-modal-close style="min-width:100px">Cancel</button>
+      <button class="btn btn-success" id="confirmReturnBtn" style="min-width:100px">Confirm Return</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/script.js"></script>
+</body>
+</html>
