@@ -43,6 +43,15 @@ try {
     if (!$record)                       jsonError('Borrow record not found.', 404);
     if ($record['return_date'] !== null) jsonError('This book has already been returned.', 409);
 
+    // ── SECURITY: ownership check ──
+    // A student may only return a book that THEY borrowed. Without this
+    // check, any logged-in student could pass an arbitrary borrow record
+    // id and mark another student's book as returned (IDOR).
+    $me = currentUser();
+    if ($me['role'] === 'student' && (int) $record['user_id'] !== $me['id']) {
+        jsonError('You can only return books that you borrowed.', 403);
+    }
+
     // ── Transaction: mark returned + increment availability ──
     $pdo->beginTransaction();
 

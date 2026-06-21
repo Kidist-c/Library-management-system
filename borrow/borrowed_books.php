@@ -28,7 +28,8 @@ requireMethod('GET');
 requireAuth();
 
 $status = get('status');   // active | overdue | returned | due-soon | ''
-$search = get('search');   // book title or student name
+$search = get('search');   // book title (students) or book/student name (admin)
+$me     = currentUser();
 
 // ── First: update stale statuses in DB ──
 // Any active/due-soon record past its due_date becomes overdue
@@ -55,6 +56,16 @@ try {
 $where  = ['1=1'];
 $params = [];
 
+// ── SECURITY: scope to the logged-in student ──
+// Students must NEVER see other students' borrow/return records.
+// This is enforced server-side (not just hidden in the UI) by forcing
+// the user_id filter to the session's own id whenever the caller is
+// a student, regardless of any query-string parameters supplied.
+if ($me['role'] === 'student') {
+    $where[]  = 'bb.user_id = ?';
+    $params[] = $me['id'];
+}
+
 if ($status !== '' && $status !== 'all') {
     if ($status === 'active') {
         // 'active' tab in frontend shows both active + due-soon
@@ -66,9 +77,17 @@ if ($status !== '' && $status !== 'all') {
 }
 
 if ($search !== '') {
-    $like     = '%' . $search . '%';
-    $where[]  = '(b.title LIKE ? OR u.full_name LIKE ?)';
-    $params   = array_merge($params, [$like, $like]);
+    if ($me['role'] === 'student') {
+        // Students may only search within their own records, and only
+        // by book title — searching by another student's name would
+        // otherwise leak whether that student exists/has borrowed.
+        $where[]  = 'b.title LIKE ?';
+        $params[] = '%' . $search . '%';
+    } else {
+        $like     = '%' . $search . '%';
+        $where[]  = '(b.title LIKE ? OR u.full_name LIKE ?)';
+        $params   = array_merge($params, [$like, $like]);
+    }
 }
 
 $sql = sprintf(

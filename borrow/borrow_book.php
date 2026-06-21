@@ -20,14 +20,27 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 setCorsHeaders();
 requireMethod('POST');
-requireAuth();   // any staff / admin
+requireAuth();   // any logged-in user (role enforced below)
 
 $ct   = $_SERVER['CONTENT_TYPE'] ?? '';
 $body = str_contains($ct, 'application/json') ? jsonBody() : $_POST;
 
 $bookId  = (int)   ($body['book_id']  ?? $body['bookId']  ?? 0);
-$userId  = (int)   ($body['user_id']  ?? $body['userId']  ?? 0);
 $dueDate = trim((string) ($body['due_date'] ?? $body['dueDate'] ?? ''));
+
+// ── SECURITY: who is the book being issued to? ──
+// A student can ONLY ever issue a book to themselves — the user_id
+// supplied by the client is NEVER trusted for students, regardless
+// of what the request body contains. This closes the IDOR that let
+// any logged-in student borrow on behalf of another student by
+// editing the "Choose Student" field/value before submitting.
+$me = currentUser();
+if ($me['role'] === 'student') {
+    $userId = $me['id'];
+} else {
+    // Admin/librarian flow: still allowed to issue to a chosen student.
+    $userId = (int) ($body['user_id'] ?? $body['userId'] ?? 0);
+}
 
 // ── Validate ──
 if ($bookId <= 0) jsonError('Invalid book ID.',    400);
