@@ -314,6 +314,25 @@ const Utils = {
 /* ============================================================
    10. PAGE ROUTER
    ============================================================ */
+
+// Pages that are exclusively for admin/librarian use. A student who
+// navigates here directly (e.g. by typing the URL) is bounced back to
+// the dashboard. Note: this is a UX convenience only — the actual
+// security boundary is enforced by requireAuth('admin') in every
+// corresponding PHP endpoint, so no data is ever exposed even if this
+// client-side check were bypassed.
+const ADMIN_ONLY_PAGES = ['users.html', 'analytics.html'];
+
+// Hides any element marked data-role="admin" when the logged-in user
+// is not an admin (sidebar links, "Add Book" button, "Choose Student"
+// field, etc.). Called once per page after the session is restored.
+function applyRoleVisibility() {
+  const isAdmin = CurrentUser.role === 'admin';
+  document.querySelectorAll('[data-role="admin"]').forEach(el => {
+    el.style.display = isAdmin ? '' : 'none';
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   ThemeManager.init();
   Toast.init();
@@ -331,8 +350,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Inner pages: restore session then init
   await loadSession();
+
+  if (ADMIN_ONLY_PAGES.includes(page) && CurrentUser.role !== 'admin') {
+    window.location.href = 'dashboard.html';
+    return;
+  }
+
   SidebarManager.init();
   Modal.init();
+  applyRoleVisibility();
 
   // Logout buttons (sidebar user click)
   document.querySelectorAll('[data-action="logout"]').forEach(btn => {
@@ -567,7 +593,7 @@ const BooksPage = {
       { key: 'year' },
       { key: 'copies', render: b => `<span style="font-weight:600">${b.available}</span><span style="color:var(--txt-muted)">/${b.copies}</span>` },
       { key: 'status', render: b => b.available > 0 ? `<span class="badge badge-green">Available</span>` : `<span class="badge badge-red">Unavailable</span>` },
-      { key: 'actions', render: b => `
+      { key: 'actions', render: b => CurrentUser.role !== 'admin' ? '—' : `
         <div class="table-actions">
           <button class="btn btn-secondary btn-sm btn-icon" onclick="BooksPage.openEdit(${b.id})">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -810,9 +836,18 @@ const BorrowPage = {
         });
       } catch { /* ignore */ }
     }
-    // Students select
+
+    // Students select — ADMIN/LIBRARIAN ONLY.
+    // A student issuing a book is never allowed to choose who it's
+    // issued to (that was the original bug), so for a student we
+    // hide the field entirely and skip calling /users/fetch_users.php
+    // (that endpoint is admin-only and would just 403 for a student).
+    const userGroup  = document.getElementById('borrowUserGroup');
     const userSelect = document.getElementById('borrowUserId');
-    if (userSelect) {
+    if (CurrentUser.role === 'student') {
+      if (userGroup)  userGroup.style.display = 'none';
+      if (userSelect) userSelect.removeAttribute('data-validate'); // not part of the form for students
+    } else if (userSelect) {
       try {
         const res = await API.get('/users/fetch_users.php?role=student&status=active');
         (res.data || []).forEach(u => {
@@ -822,6 +857,7 @@ const BorrowPage = {
         });
       } catch { /* ignore */ }
     }
+
     // Default due date
     const dueDateInput = document.getElementById('borrowDueDate');
     if (dueDateInput) {
@@ -840,11 +876,18 @@ const BorrowPage = {
       const btn = form.querySelector('[type="submit"]');
       Utils.setLoading(btn, true);
       try {
-        const res = await API.post('/borrow/borrow_book.php', {
+        // The logged-in student is always the borrower for themselves;
+        // only an admin/librarian may pass a different user_id, taken
+        // from the (admin-only) student picker. The server independently
+        // re-enforces this — it never trusts user_id from a student.
+        const payload = {
           book_id:  document.getElementById('borrowBookId').value,
-          user_id:  document.getElementById('borrowUserId').value,
           due_date: document.getElementById('borrowDueDate').value,
-        });
+        };
+        if (CurrentUser.role !== 'student') {
+          payload.user_id = document.getElementById('borrowUserId').value;
+        }
+        const res = await API.post('/borrow/borrow_book.php', payload);
         if (!res.success) throw new Error(res.message);
         this.borrows.push(res.data);
         this.render(); this.renderStats();
