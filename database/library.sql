@@ -1,7 +1,7 @@
 -- ============================================================
--- library_db— Library Management System
+-- Library_db — Library Management System
 -- Database Schema v1.0
--- Compatible with Librarium Frontend v2.0
+-- Compatible with Library_db Frontend v2.0
 -- Run this in phpMyAdmin or MySQL CLI
 -- ============================================================
 -- Create and select database
@@ -481,7 +481,7 @@ VALUES (
         '#16a34a',
         NOW() - INTERVAL 1 DAY
     );
-UPDATE users -- Reset auto_increment after seed
+-- Reset auto_increment after seed
 ALTER TABLE users AUTO_INCREMENT = 10;
 ALTER TABLE books AUTO_INCREMENT = 13;
 ALTER TABLE borrowed_books AUTO_INCREMENT = 9;
