@@ -23,7 +23,9 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 setCorsHeaders();
 requireMethod('GET');
-requireAuth();
+requireAuth('admin');   // SECURITY: analytics (topStudents, system-wide borrow trends)
+                        // is admin/librarian-only data — a student must never see
+                        // other students' activity or library-wide transaction history.
 
 try {
     $pdo = db();

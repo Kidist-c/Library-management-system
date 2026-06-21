@@ -29,6 +29,8 @@ setCorsHeaders();
 requireMethod('GET');
 requireAuth();
 
+$me = currentUser();
+
 try {
     $pdo = db();
 
@@ -56,8 +58,11 @@ try {
     )->fetchColumn();
 
     // ── Recent borrows (last 5) ──
-    $recentStmt = $pdo->query(
-        'SELECT
+    // SECURITY: for a student this must only ever contain THEIR OWN
+    // records — showing other students' borrow activity here would be
+    // the same "system-wide transaction history" leak as the old
+    // borrowed_books.php endpoint, just surfaced on the dashboard instead.
+    $recentSql = 'SELECT
             bb.id,
             bb.user_id    AS userId,
             bb.book_id    AS bookId,
@@ -73,10 +78,12 @@ try {
             u.color        AS userColor
          FROM borrowed_books bb
          JOIN books b ON b.id = bb.book_id
-         JOIN users u ON u.id = bb.user_id
-         ORDER BY bb.id DESC
-         LIMIT 5'
-    );
+         JOIN users u ON u.id = bb.user_id';
+    if ($me['role'] === 'student') {
+        $recentSql .= ' WHERE bb.user_id = ' . (int) $me['id'];
+    }
+    $recentSql  .= ' ORDER BY bb.id DESC LIMIT 5';
+    $recentStmt  = $pdo->query($recentSql);
     $recentBorrows = $recentStmt->fetchAll();
 
     // ── Top 5 most borrowed books ──
@@ -98,19 +105,27 @@ try {
     $topBooks = $topStmt->fetchAll();
 
     // ── Activity feed (last 7) ──
-    $actStmt = $pdo->query(
-        'SELECT type, text, color,
-                CASE
-                    WHEN created_at >= NOW() - INTERVAL 1 MINUTE   THEN "just now"
-                    WHEN created_at >= NOW() - INTERVAL 60 MINUTE  THEN CONCAT(TIMESTAMPDIFF(MINUTE, created_at, NOW()), " minutes ago")
-                    WHEN created_at >= NOW() - INTERVAL 24 HOUR    THEN CONCAT(TIMESTAMPDIFF(HOUR,   created_at, NOW()), " hours ago")
-                    ELSE "Yesterday"
-                END AS time
-         FROM activity_log
-         ORDER BY created_at DESC
-         LIMIT 7'
-    );
-    $activities = $actStmt->fetchAll();
+    // SECURITY: activity_log is a global, free-text log (no user_id
+    // column), and entries name other students/admins by name
+    // (e.g. "Jane borrowed The Hobbit"). It is system-wide transaction
+    // history and must not be shown to students — only to admins.
+    if ($me['role'] === 'admin') {
+        $actStmt = $pdo->query(
+            'SELECT type, text, color,
+                    CASE
+                        WHEN created_at >= NOW() - INTERVAL 1 MINUTE   THEN "just now"
+                        WHEN created_at >= NOW() - INTERVAL 60 MINUTE  THEN CONCAT(TIMESTAMPDIFF(MINUTE, created_at, NOW()), " minutes ago")
+                        WHEN created_at >= NOW() - INTERVAL 24 HOUR    THEN CONCAT(TIMESTAMPDIFF(HOUR,   created_at, NOW()), " hours ago")
+                        ELSE "Yesterday"
+                    END AS time
+             FROM activity_log
+             ORDER BY created_at DESC
+             LIMIT 7'
+        );
+        $activities = $actStmt->fetchAll();
+    } else {
+        $activities = [];
+    }
 
     // ── Computed percentages for progress bars ──
     $collectionUsagePct = $totalCopies > 0
